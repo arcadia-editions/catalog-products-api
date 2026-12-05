@@ -59,6 +59,14 @@ entity Product {
     status ProductStatus required
 }
 
+rules (Product) {
+    @invariant positiveEditionSize "editionSize is at least 1"
+    @invariant nonNegativePrice "price is not negative"
+    @invariant identityFixed "sku, editionSize and trackingMode never change after creation"
+    @invariant retiredIsFinal "RETIRED is terminal: a retired Product is never edited or published again"
+    editUnpublishes "Editing a PUBLISHED Product takes it back to DRAFT: it must be published again"
+}
+
 enum ProductStatus {
     DRAFT
     PUBLISHED
@@ -113,6 +121,11 @@ service ProductCatalogService for (Product) {
     @post("/{id}/retire")
     @transition(from: [DRAFT, PUBLISHED], to: RETIRED)
     retireProduct(id) Product withEvents ProductRetired
+}
+
+rules {
+    onlyPublishedIsSold "Only a PUBLISHED Product can be ordered; DRAFT and RETIRED products are not on sale"
+    noSaleBeforeLaunch "A Product with launchAt is not on sale before launchAt"
 }
 
 @asyncapi({ channel: "product-published-event-v1", topic: "catalog-products.product-published.event.avro.v1" })

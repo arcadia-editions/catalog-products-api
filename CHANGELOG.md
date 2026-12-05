@@ -1,3 +1,7 @@
+2026-12-05
+
+- added natural-language `rules` blocks (`@invariant`s and policies) to `domain-model.zdl`, ported from the modulith model (`arcadia-editions-modulith-api` `release/service-all/v0.11.0`); contracts unchanged
+
 2026-05-21
 
 - restructured `README.md` so it acts as the repository index
